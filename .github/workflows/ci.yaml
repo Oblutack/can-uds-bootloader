@@ -1,0 +1,32 @@
+# Name shown in the GitHub "Actions" tab
+name: CI
+
+# When to run: on every push to main, and on pull requests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    # A fresh Ubuntu machine from GitHub, new for every run
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Download your repo's code onto that machine
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      # 2. Install the build tool (Ubuntu uses apt, not pacman!)
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      # 3-5. Exactly the commands you run on your PC
+      - name: Configure
+        run: cmake -S . -B build -G Ninja
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
