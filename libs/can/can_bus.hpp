@@ -6,7 +6,7 @@
 namespace can {
 
     class ICanBus{
-        public:
+    public:
         virtual ~ICanBus() = default;
         virtual bool send(const CanFrame &frame) = 0;
         virtual std::optional<CanFrame> receive(std::chrono::milliseconds timeout) = 0;
