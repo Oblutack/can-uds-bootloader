@@ -8,19 +8,15 @@ project(CanUdsBootloader LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# ---- Library: core ----
-# Compile add.cpp into a library named "core".
-add_library(core libs/core/add.cpp)
+# Write build/compile_commands.json so VS Code knows include paths (autocomplete).
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Anyone who uses "core" can #include headers from libs/core.
-target_include_directories(core PUBLIC libs/core)
+# ---- Library: can ----
+# Compile can_frame.cpp into a library named "can".
+add_library(can libs/can/can_frame.cpp)
 
-# ---- Program: hello ----
-# Compile main.cpp into a program named "hello".
-add_executable(hello apps/hello/main.cpp)
-
-# "hello" uses the "core" library (and gets its include folder).
-target_link_libraries(hello PRIVATE core)
+# Anyone who uses "can" can #include headers from libs/can.
+target_include_directories(can PUBLIC libs/can)
 
 # ---- Tests ----
 # Download GoogleTest during configure (works the same on your PC and on GitHub CI).
@@ -35,10 +31,10 @@ FetchContent_MakeAvailable(googletest)
 # Turn on CTest, CMake's test runner.
 enable_testing()
 
-# The test program: your test file + the code it tests + GoogleTest.
-add_executable(test_add tests/test_add.cpp)
-target_link_libraries(test_add PRIVATE core GTest::gtest_main)
+# The test program: the CanFrame tests + the can library + GoogleTest.
+add_executable(test_can_frame tests/test_can_frame.cpp)
+target_link_libraries(test_can_frame PRIVATE can GTest::gtest_main)
 
-# Let CTest find every TEST(...) inside test_add automatically.
+# Let CTest find every TEST(...) inside test_can_frame automatically.
 include(GoogleTest)
-gtest_discover_tests(test_add)
+gtest_discover_tests(test_can_frame)
